@@ -15,7 +15,7 @@ const field=(x,i,q)=>{const at=`data-i="${i}" data-q="${q}"`,label=names[q]||cap
 function draw(msg=''){
  const list=d[tab]??=[],single=tab==='profile',keys=Object.keys(seed[tab][0]);
  const fields=(x,i)=>`<div class="fields">${keys.map(q=>field(x,i,q)).join('')}</div>`;
- root.innerHTML=`<aside><h1>Portfolio Admin</h1>${Object.keys(seed).map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${cap(k)}${k==='profile'?'':`<small>${(d[k]||[]).length}</small>`}</button>`).join('')}<a href="index.html" target="_blank">View website</a><button data-a="out">Sign out</button></aside>
+ root.innerHTML=`<aside><div class="bar"><h1>Portfolio Admin</h1><button class="burger" data-a="menu" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i><i></i></button></div><nav id="menu">${Object.keys(seed).map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${cap(k)}${k==='profile'?'':`<small>${(d[k]||[]).length}</small>`}</button>`).join('')}<a href="index.html" target="_blank">View website</a><button data-a="out">Sign out</button></nav></aside>
  <main><header><h2>${cap(tab)}</h2><span id="msg" role="status">${msg||(dirty?'Unsaved changes':'')}</span>${single?'':'<button data-a="add">+ Add new</button>'}<button class="primary" data-a="save">Save changes</button></header>
  ${single?`<section>${fields(list[0],0)}</section>`:list.length?list.map((x,i)=>`<section><div class="row"><button class="title" data-a="toggle" data-i="${i}" aria-expanded="${i===open}">${e(x.title||'Untitled')}<small>${e(x.org||x.status||'')}</small></button><button data-a="up" data-i="${i}" aria-label="Move up">↑</button><button data-a="down" data-i="${i}" aria-label="Move down">↓</button><button data-a="toggle" data-i="${i}">${i===open?'Close':'Edit'}</button><button class="danger" data-a="delete" data-i="${i}">Delete</button></div>${i===open?fields(x,i):''}</section>`).join(''):'<p>Nothing here yet. Use Add new.</p>'}</main>`;
 }
@@ -26,7 +26,8 @@ root.addEventListener('input',async v=>{const t=v.target,{i,q}=t.dataset;if(!q)r
  d[tab][i][q]=t.value;touched()});
 root.addEventListener('click',async v=>{const b=v.target.closest('button');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;open=-1;return draw()}
- const {a,i}=b.dataset,n=+i,L=d[tab];if(!a)return;v.preventDefault();
+ const {a,i}=b.dataset,n=+i,L=d?.[tab];if(!a)return;v.preventDefault();
+ if(a==='menu'){b.setAttribute('aria-expanded',b.closest('aside').classList.toggle('menu-open'));return}
  if(a==='out')return A.signOut(auth);
  if(a==='save'){if(new Blob([JSON.stringify(d)]).size>900000)return draw('Too many images. Remove a few.');
   try{await f.setDoc(ref,d);dirty=false;draw('Saved')}catch(x){draw('Save failed: '+x.code)}return}
